@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cronograma de visitas — Agrícola Guapa</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<section id="login">
+  <div class="login-card">
+    <h1>Cronograma de visitas</h1>
+    <p class="sub">Agrícola Guapa</p>
+    <label for="correo">Correo</label>
+    <input id="correo" type="email" autocomplete="username" placeholder="nombre@guapa.com.co">
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password" placeholder="••••••••">
+    <button class="btn-primario" id="btn-entrar">Entrar</button>
+    <p class="error" id="login-error"></p>
+    <button class="btn-demo" id="btn-demo">Ver demostración</button>
+  </div>
+</section>
+
+<div id="app">
+  <header>
+    <div class="marca">Cronograma de visitas<span>Agrícola Guapa</span></div>
+    <div class="spacer"></div>
+    <button id="btn-ajustes">Ajustes</button>
+    <button id="btn-salir">Salir</button>
+  </header>
+
+  <div class="banner-demo" id="banner-demo" style="display:none">
+    Modo demostración: los cambios se guardan solo en este navegador.
+  </div>
+
+  <main>
+    <div class="resumen" id="resumen"></div>
+
+    <div class="barra">
+      <select id="f-tipo"><option value="">Todo</option></select>
+      <select id="f-pdv"><option value="">Todos los puntos</option></select>
+      <label class="check"><input type="checkbox" id="f-pend"> Solo pendientes</label>
+      <div class="spacer"></div>
+      <button class="btn" id="btn-exportar">Exportar</button>
+    </div>
+
+    <div id="lista"></div>
+  </main>
+</div>
+
+<div class="modal-fondo" id="modal-fondo">
+  <div class="modal">
+    <div class="modal-cabeza"><h3 id="modal-titulo"></h3><button id="modal-cerrar">&times;</button></div>
+    <div class="modal-cuerpo" id="modal-cuerpo"></div>
+    <div class="modal-pie">
+      <button class="btn peligro" id="modal-quitar">Quitar marca</button>
+      <div class="spacer"></div>
+      <button class="btn" id="modal-cancelar">Cancelar</button>
+      <button class="btn verde" id="modal-guardar">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
