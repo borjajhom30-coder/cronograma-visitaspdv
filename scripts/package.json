@@ -1,0 +1,10 @@
+{
+  "name": "cip-guapa-recordatorios",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Recordatorios automáticos del programa de control integrado de plagas de Agrícola Guapa",
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}
