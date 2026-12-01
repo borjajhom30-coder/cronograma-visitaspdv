@@ -284,6 +284,70 @@ $('#btn-demo').onclick = async () => {
 };
 $('#clave').addEventListener('keydown', e => { if (e.key === 'Enter') $('#btn-entrar').click(); });
 
+/* ============================================================
+   INSTALAR LA APLICACIÓN
+   El aviso sale solo si todavía no está instalada.
+   ============================================================ */
+
+let promptInstalar = null;
+
+const yaInstalada = () =>
+  window.matchMedia('(display-mode: standalone)').matches ||
+  window.navigator.standalone === true;
+
+const esIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+function rechazadoHacePoco(){
+  try {
+    const t = +localStorage.getItem('cv_no_instalar');
+    return t && (Date.now() - t) < 14 * 86400000;   // vuelve a preguntar a los 14 días
+  } catch { return false; }
+}
+
+function mostrarAviso(modoIOS){
+  if (yaInstalada() || rechazadoHacePoco()) return;
+  if (modoIOS){
+    $('#instalar-detalle').textContent =
+      'Toca Compartir abajo y luego "Añadir a pantalla de inicio".';
+    $('#instalar-si').style.display = 'none';
+  }
+  setTimeout(() => $('#instalar').classList.add('visible'), 1200);
+}
+
+function ocultarAviso(recordar){
+  $('#instalar').classList.remove('visible');
+  if (recordar){ try { localStorage.setItem('cv_no_instalar', Date.now()); } catch {} }
+}
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  promptInstalar = e;
+  mostrarAviso(false);
+});
+
+window.addEventListener('appinstalled', () => ocultarAviso(false));
+
+$('#instalar-si').onclick = async () => {
+  if (!promptInstalar) return ocultarAviso(false);
+  $('#instalar').classList.remove('visible');
+  promptInstalar.prompt();
+  await promptInstalar.userChoice;
+  promptInstalar = null;
+};
+
+$('#instalar-no').onclick = () => ocultarAviso(true);
+
+// En iPhone y iPad no existe el aviso automático: se muestran las instrucciones.
+if (esIOS() && !yaInstalada()) mostrarAviso(true);
+
+// El service worker es lo que permite instalar la aplicación.
+if ('serviceWorker' in navigator){
+  window.addEventListener('load', () =>
+    navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+
+/* ============================================================ */
+
 if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId){
   const [{initializeApp}, auth, fs] = await Promise.all([
     import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js'),
@@ -300,10 +364,26 @@ if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId){
     await iniciar();
   });
 
+  const MENSAJES = {
+    'auth/invalid-credential':   'Correo o contraseña incorrectos.',
+    'auth/wrong-password':       'La contraseña no es correcta.',
+    'auth/user-not-found':       'Ese correo no está registrado en Firebase (Authentication → Users).',
+    'auth/invalid-email':        'El correo está mal escrito.',
+    'auth/user-disabled':        'Ese usuario está deshabilitado en Firebase.',
+    'auth/too-many-requests':    'Demasiados intentos. Espera unos minutos y vuelve a probar.',
+    'auth/operation-not-allowed':'Falta activar Correo/contraseña en Firebase → Authentication → Sign-in method.',
+    'auth/unauthorized-domain':  'Este dominio no está autorizado. Agrégalo en Firebase → Authentication → Settings → Authorized domains.',
+    'auth/network-request-failed':'Sin conexión con Firebase. Revisa la red.'
+  };
+
   $('#btn-entrar').onclick = async () => {
     $('#login-error').textContent = '';
-    try { await auth.signInWithEmailAndPassword(fb.auth, $('#correo').value.trim(), $('#clave').value); }
-    catch { $('#login-error').textContent = 'Correo o contraseña incorrectos.'; }
+    try {
+      await auth.signInWithEmailAndPassword(fb.auth, $('#correo').value.trim(), $('#clave').value);
+    } catch (e) {
+      $('#login-error').textContent = MENSAJES[e.code] || `Error: ${e.code || e.message}`;
+      console.error('Error de inicio de sesión:', e.code, e.message);
+    }
   };
 } else {
   $('#btn-entrar').onclick = () => {
